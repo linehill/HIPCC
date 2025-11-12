@@ -30,6 +30,13 @@ THE SOFTWARE.
 #include <unordered_set>
 #include <cassert>
 
+#ifndef HIPCC_SPIRV_TRIPLE
+#define HIPCC_SPIRV_TRIPLE spirv64
+#endif
+
+#define XSTRINGIFY(s) STRINGIFY(s)
+#define STRINGIFY(s) #s
+
 // Use (void) to silent unused warnengs.
 #define assertm(exp, msg) assert(((void)msg, exp))
 
@@ -41,7 +48,7 @@ THE SOFTWARE.
  * HIP_COMPILER=clang
  * HIP_ARCH=spirv
  * HIP_OFFLOAD_COMPILE_OPTIONS=-D__HIP_PLATFORM_SPIRV__= -x hip
- * --target=x86_64-linux-gnu --offload=spirv64 -nohipwrapperinc
+ * --target=x86_64-linux-gnu --offload=<offload-triple> -nohipwrapperinc
  * --hip-path=/home/pvelesko/space/install/HIP/clang14/chip-spv-0.9
  * HIP_OFFLOAD_LINK_OPTIONS=-L/home/pvelesko/space/install/HIP/clang14/chip-spv-0.9/lib
  * -lCHIP -L/soft/libraries/khronos/loader/master-2022.05.18/lib64
@@ -212,7 +219,7 @@ public:
       } else if (arg == "--genco") {
         compileOnly = true;
         remainingArgs.push_back("-c");
-      } else if (arg == "--offload=spirv64") {
+      } else if (arg == "--offload=" XSTRINGIFY(HIPCC_SPIRV_TRIPLE)) {
         offload = true;
       } else if (arg == "-fgpu-rdc") {
         rdc_present = true;
@@ -693,18 +700,18 @@ void HipBinSpirv::printFull() {
 }
 
 /**
- * @brief Filter away possible duplicates of --offload=spirv64 and
- * -D__HIP_PLATFORM_SPIRV__ flags which can be passed in builds that call
- * hipcc with direct output of hip_config --cpp_flags. We have to include the
- * flag in the --cpp_flags output to retain the option to use clang++ directly
- * for HIP compilation instead of hipcc.
+ * @brief Filter away possible duplicates of
+ * --offload=<offload-triple> and -D__HIP_PLATFORM_SPIRV__ flags which
+ * can be passed in builds that call hipcc with direct output of hip_config
+ * --cpp_flags. We have to include the flag in the --cpp_flags output to retain
+ * the option to use clang++ directly for HIP compilation instead of hipcc.
  *
  * @param argsIn
  * @return vector<string>
  */
 vector<string> argsFilter(const vector<string> &argsIn) {
   vector<string> excludedArgs{
-      "--offload=spirv64",
+      "--offload=" XSTRINGIFY(HIPCC_SPIRV_TRIPLE),
       "-D__HIP_PLATFORM_SPIRV__",
       "-D__HIP_PLATFORM_SPIRV__=",
       "-D__HIP_PLATFORM_SPIRV__=1",

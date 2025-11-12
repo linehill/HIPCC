@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 set (LINK_LIBS libstdc++fs.so)
 add_executable(hipcc.bin src/hipBin.cpp)
+target_compile_definitions(hipcc.bin
+  PRIVATE HIPCC_SPIRV_TRIPLE=${HIPCC_SPIRV_TRIPLE})
 if (NOT WIN32) # C++17 does not require the std lib linking
   target_link_libraries(hipcc.bin ${LINK_LIBS} ) # for hipcc
 endif()
